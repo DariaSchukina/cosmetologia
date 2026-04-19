@@ -1,11 +1,19 @@
-(function () {
+(async function () {
   const Seed = window.BeautyLabSeed;
   const Store = window.BeautyLabStore;
+  const Shell = window.BeautyLabAdminShell;
+
+  if (Shell) {
+    Shell.mountAdminPage(document.getElementById("adminShell"));
+  }
+
   const page = document.getElementById("loginForm");
 
   if (!Seed || !Store || !page) {
     return;
   }
+
+  await Store.init();
 
   const SESSION_KEY = "beauty-lab-admin-session";
   let state = Store.getState();

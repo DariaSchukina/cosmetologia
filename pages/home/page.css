@@ -1,0 +1,5 @@
+@import url("../../shared/styles/site.css");
+@import url("../../features/home/filters/filter.css");
+@import url("../../features/booking/booking.css");
+@import url("../../features/ui/modal/modal.css");
+@import url("../../features/ui/toast/toast.css");

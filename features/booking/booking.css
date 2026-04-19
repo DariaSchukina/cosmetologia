@@ -1,0 +1,14 @@
+/* Feature ownership: multi-step booking flow. */
+
+.booking-progress {
+  align-items: stretch;
+}
+
+.booking-stage label {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.booking-box {
+  min-height: 100%;
+}

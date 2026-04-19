@@ -1,0 +1,9 @@
+/* Feature ownership: temporary notifications. */
+
+.toast-area {
+  pointer-events: none;
+}
+
+.toast {
+  box-shadow: 0 18px 40px rgba(55, 34, 20, 0.16);
+}

@@ -1,0 +1,16 @@
+/* Feature ownership: service and portfolio filters. */
+
+.filter-bar {
+  align-items: center;
+}
+
+.chip-button {
+  transition:
+    transform 0.24s ease,
+    border-color 0.24s ease,
+    background-color 0.24s ease;
+}
+
+.chip-button:hover {
+  transform: translateY(-1px);
+}

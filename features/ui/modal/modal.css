@@ -1,0 +1,17 @@
+/* Feature ownership: modal windows, detail cards and close controls. */
+
+.modal-card {
+  width: min(960px, calc(100vw - 2rem));
+}
+
+.detail-card,
+.booking-card {
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+}
+
+.modal-close {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
