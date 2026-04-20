@@ -232,10 +232,14 @@
       context.elements.bookingBack.disabled = true;
 
       try {
-        context.Store.upsert("appointments", {
+        const service = context.getService(context.booking.serviceId);
+        const specialist = context.getSpecialist(context.booking.specialistId);
+        const result = await context.Store.createAppointment({
           id: context.Seed.createId("appointment"),
           serviceId: context.booking.serviceId,
+          serviceName: service ? service.name : "",
           specialistId: context.booking.specialistId,
+          specialistName: specialist ? specialist.name : "",
           date: context.booking.date,
           time: context.booking.time,
           fullName: context.booking.client.fullName.trim(),
@@ -246,13 +250,34 @@
           createdAt: new Date().toISOString(),
         });
 
-        const synced = await context.Store.syncAppointments();
+        if (result && result.conflict) {
+          context.showToast(result.message || "Этот слот уже занят. Выберите другое время.");
+          context.refreshState();
+          context.booking.step = 3;
+          context.booking.time = "";
+          this.renderStage(context);
+          return;
+        }
+
         context.refreshState();
-        context.showToast(
-          synced
-            ? "Запись сохранена в JSON-базу. Администратор увидит её в панели управления."
-            : "Запись сохранена локально. Для JSON-файла открой сайт через serve.ps1."
-        );
+
+        let message = result && result.synced
+          ? "Запись сохранена в JSON-базу."
+          : "Запись сохранена локально. Для JSON-файла и e-mail открой сайт через serve.ps1.";
+
+        if (result && result.notifications) {
+          if (result.notifications.admin.sent && result.notifications.client.sent) {
+            message = "Запись сохранена. Письмо ушло администратору и клиенту.";
+          } else if (result.notifications.admin.sent) {
+            message = "Запись сохранена. Уведомление администратору отправлено на e-mail.";
+          } else if (result.notifications.enabled) {
+            message = "Запись сохранена, но почтовое уведомление не удалось отправить.";
+          } else if (result.synced) {
+            message = "Запись сохранена в JSON-базу. Почтовые уведомления пока не настроены.";
+          }
+        }
+
+        context.showToast(message);
         this.close(context);
       } finally {
         context.elements.bookingNext.disabled = false;

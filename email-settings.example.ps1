@@ -1,0 +1,10 @@
+$env:BEAUTYLAB_NOTIFY_TO = "admin@example.com"
+$env:BEAUTYLAB_SMTP_HOST = "smtp.mail.ru"
+$env:BEAUTYLAB_SMTP_PORT = "465"
+$env:BEAUTYLAB_SMTP_SSL = "true"
+$env:BEAUTYLAB_SMTP_USER = "admin@example.com"
+$env:BEAUTYLAB_SMTP_PASSWORD = "paste-app-password-here"
+$env:BEAUTYLAB_SMTP_FROM = "admin@example.com"
+
+Write-Host "Beauty Lab email variables were set for the current PowerShell session."
+Write-Host "Run '.\\serve.ps1' in the same window to start the server with email notifications."

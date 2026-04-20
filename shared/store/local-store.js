@@ -92,6 +92,21 @@
     return JSON.stringify(Array.isArray(appointments) ? appointments : []);
   }
 
+  function upsertCollectionItem(state, collectionName, item) {
+    const collection = state[collectionName] || [];
+    const index = collection.findIndex(function (entry) {
+      return entry.id === item.id;
+    });
+
+    if (index >= 0) {
+      collection[index] = item;
+    } else {
+      collection.unshift(item);
+    }
+
+    state[collectionName] = collection;
+  }
+
   async function fetchRemoteAppointments() {
     if (!remote.supported) {
       return null;
@@ -133,6 +148,49 @@
       return response.ok;
     } catch (error) {
       return false;
+    }
+  }
+
+  async function createRemoteAppointment(appointment) {
+    if (!remote.supported) {
+      return null;
+    }
+
+    try {
+      const response = await window.fetch(APPOINTMENTS_API, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify(appointment),
+      });
+
+      if (response.status === 409) {
+        return {
+          ok: false,
+          conflict: true,
+          message: "Этот слот уже занят. Выберите другое время.",
+        };
+      }
+
+      if (!response.ok) {
+        throw new Error("Failed to create appointment.");
+      }
+
+      const data = await response.json();
+      return {
+        ok: true,
+        appointment: data && data.appointment ? data.appointment : appointment,
+        duplicate: !!(data && data.duplicate),
+        notifications: data && data.notifications ? data.notifications : null,
+      };
+    } catch (error) {
+      return {
+        ok: false,
+        conflict: false,
+        message: "",
+      };
     }
   }
 
@@ -199,18 +257,7 @@
 
   function upsert(collectionName, item) {
     return updateState(function (state) {
-      const collection = state[collectionName] || [];
-      const index = collection.findIndex(function (entry) {
-        return entry.id === item.id;
-      });
-
-      if (index >= 0) {
-        collection[index] = item;
-      } else {
-        collection.unshift(item);
-      }
-
-      state[collectionName] = collection;
+      upsertCollectionItem(state, collectionName, item);
     });
   }
 
@@ -261,6 +308,56 @@
     return false;
   }
 
+  async function createAppointment(appointment) {
+    const nextAppointment = clone(appointment);
+
+    if (remote.supported) {
+      const remoteResult = await createRemoteAppointment(nextAppointment);
+
+      if (remoteResult && remoteResult.ok) {
+        const nextState = getState();
+        const savedAppointment = clone(remoteResult.appointment || nextAppointment);
+        upsertCollectionItem(nextState, "appointments", savedAppointment);
+        saveRaw(nextState);
+        remote.lastSyncedPayload = createAppointmentsPayload(nextState.appointments);
+        remote.pendingPayload = null;
+
+        return {
+          saved: true,
+          synced: true,
+          conflict: false,
+          duplicate: !!remoteResult.duplicate,
+          appointment: savedAppointment,
+          notifications: remoteResult.notifications || null,
+        };
+      }
+
+      if (remoteResult && remoteResult.conflict) {
+        return {
+          saved: false,
+          synced: true,
+          conflict: true,
+          duplicate: false,
+          appointment: null,
+          notifications: null,
+          message: remoteResult.message || "Этот слот уже занят.",
+        };
+      }
+    }
+
+    upsert("appointments", nextAppointment);
+    const synced = await syncAppointments();
+
+    return {
+      saved: true,
+      synced: synced,
+      conflict: false,
+      duplicate: false,
+      appointment: nextAppointment,
+      notifications: null,
+    };
+  }
+
   window.BeautyLabStore = {
     STORAGE_KEY,
     APPOINTMENTS_API,
@@ -271,6 +368,7 @@
     upsert,
     remove,
     resetState,
+    createAppointment,
     syncAppointments,
   };
 })();

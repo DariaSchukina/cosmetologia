@@ -91,6 +91,43 @@ try {
 
   $before = Get-Content $appointmentsFile -Raw -Encoding UTF8
   $currentPayload = Invoke-WebRequest -Uri "$BaseUrl/api/appointments" -Method Get -UseBasicParsing -TimeoutSec 5
+
+  $createPayload = @{
+    id = "smoke-" + [guid]::NewGuid().ToString("N").Substring(0, 8)
+    serviceId = "rf-lifting"
+    serviceName = "RF lifting"
+    specialistId = "spec-anna"
+    specialistName = "Anna Levina"
+    date = (Get-Date).Date.AddDays(14).ToString("yyyy-MM-dd")
+    time = "18:30"
+    fullName = "Smoke Test"
+    phone = "+7 (999) 000-00-00"
+    email = ""
+    comment = "automated smoke"
+    status = "new"
+    createdAt = (Get-Date).ToString("o")
+  } | ConvertTo-Json
+
+  $postResponse = Invoke-WebRequest `
+    -Uri "$BaseUrl/api/appointments" `
+    -Method Post `
+    -Body $createPayload `
+    -ContentType "application/json" `
+    -Headers @{ "X-BeautyLab-Notifications" = "skip" } `
+    -UseBasicParsing `
+    -TimeoutSec 5
+
+  if ($postResponse.StatusCode -ne 201) {
+    throw "Smoke test failed: POST /api/appointments returned $($postResponse.StatusCode)."
+  }
+
+  $postData = $postResponse.Content | ConvertFrom-Json
+  if (-not $postData.appointment -or -not $postData.appointment.id) {
+    throw "Smoke test failed: POST /api/appointments did not return created appointment."
+  }
+
+  Write-Host "[OK] POST /api/appointments creates a record"
+
   $putResponse = Invoke-WebRequest `
     -Uri "$BaseUrl/api/appointments" `
     -Method Put `
