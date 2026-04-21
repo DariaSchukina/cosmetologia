@@ -274,6 +274,7 @@
       return getState();
     }
 
+    await window.BeautyLabSeed.init();
     remote.initialized = true;
 
     const seed = window.BeautyLabSeed.createDefaultData();

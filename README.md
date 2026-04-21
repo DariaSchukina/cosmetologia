@@ -6,7 +6,10 @@
 
 Учебный сайт косметологической клиники «Лаборатория красоты», собранный на `HTML`, `CSS` и `vanilla JS` без сборщика и без `npm`.
 
-Для записей клиентов теперь используется простая JSON-база: [data/appointments.json](./data/appointments.json).
+Данные сайта теперь лежат в JSON-файлах:
+
+- [data/site-data.json](./data/site-data.json) — услуги, специалисты, карточки портфолио, отзывы, акции, контакты и демо-данные интерфейса
+- [data/appointments.json](./data/appointments.json) — записи клиентов
 
 ## Email-уведомления о новых записях
 
@@ -51,6 +54,7 @@
 - Многошаговая онлайн-запись клиента.
 - Админ-панель с локальной авторизацией, управлением контентом и просмотром записей.
 - Локальное хранение через `localStorage`, чтобы показать поведение сайта даже без сервера.
+- JSON-источник контента сайта в [data/site-data.json](./data/site-data.json).
 - JSON-хранилище записей клиентов через локальный API в `serve.ps1`.
 
 ## Почему структура стала лучше
@@ -84,6 +88,7 @@ powershell -ExecutionPolicy Bypass -File .\serve.ps1
 
 - если открыть сайт просто через `file://`, записи будут жить только в браузере
 - если открыть сайт через `serve.ps1`, записи клиентов будут сохраняться в [data/appointments.json](./data/appointments.json)
+- базовые данные карточек и контента загружаются из [data/site-data.json](./data/site-data.json)
 
 ## Карта проекта
 
@@ -95,6 +100,7 @@ beauty-lab-demo/
 ├─ privacy.html
 ├─ serve.ps1
 ├─ data/
+│  ├─ site-data.json
 │  └─ appointments.json
 ├─ assets/
 │  └─ media/
@@ -211,9 +217,8 @@ beauty-lab-demo/
 Папка `shared` нужна для общего кода, который не относится только к одной странице или одному feature.
 
 - [shared/data/site-data.js](./shared/data/site-data.js)
-  Стартовые демо-данные.
-  Здесь услуги, категории, специалисты, отзывы, акции, контакты, hero-контент, расписание.
-  Это ближе всего к условной «базе данных» в этой демо-версии.
+  Загрузчик и нормализатор данных сайта.
+  Он читает [data/site-data.json](./data/site-data.json), разворачивает относительные даты и отдаёт готовый seed для store.
 
 - [shared/store/local-store.js](./shared/store/local-store.js)
   Слой хранения.
@@ -277,6 +282,10 @@ beauty-lab-demo/
 
 ### Папка `data`
 
+- [data/site-data.json](./data/site-data.json)
+  Основной JSON-файл контента сайта.
+  Здесь услуги, категории, специалисты, отзывы, акции, контакты, hero-контент, расписание и демо-данные интерфейса.
+
 - [data/appointments.json](./data/appointments.json)
   Простая JSON-база записей клиентов.
   Когда сайт запущен через `serve.ps1`, новые записи сохраняются сюда.
@@ -294,18 +303,21 @@ beauty-lab-demo/
 3. Открой [pages/home/page.js](./pages/home/page.js).
    Здесь видно, как страница собирается из общих модулей и feature-файлов.
 
-4. Открой [shared/data/site-data.js](./shared/data/site-data.js).
+4. Открой [data/site-data.json](./data/site-data.json).
    Так ты поймёшь, откуда вообще берутся услуги, специалисты, отзывы и акции.
 
-5. Открой [shared/store/local-store.js](./shared/store/local-store.js).
+5. Потом открой [shared/data/site-data.js](./shared/data/site-data.js).
+   Здесь видно, как JSON подготавливается для работы приложения.
+
+6. Открой [shared/store/local-store.js](./shared/store/local-store.js).
    Так ты увидишь, где проект хранит изменения.
 
-6. Потом смотри feature-файлы по задаче:
+7. Потом смотри feature-файлы по задаче:
    если нужна запись, иди в `features/booking`;
    если нужны фильтры, иди в `features/home/filters`;
    если нужны модалки, иди в `features/ui/modal`.
 
-7. В конце уже смотри стили:
+8. В конце уже смотри стили:
    сначала `shared/styles/site.css`,
    потом feature CSS,
    потом `pages/.../page.css`.
@@ -313,6 +325,10 @@ beauty-lab-demo/
 ## Куда идти, если нужно что-то изменить
 
 ### Если нужно поменять тексты, цены, услуги, отзывы или акции
+
+- Иди в [data/site-data.json](./data/site-data.json)
+
+### Если нужно поменять загрузку или подготовку JSON-данных
 
 - Иди в [shared/data/site-data.js](./shared/data/site-data.js)
 
@@ -386,6 +402,6 @@ beauty-lab-demo/
 - вместо полноценной БД используется связка `localStorage` + JSON-файл для записей клиентов
 - вместо серверной авторизации используется локальная демо-сессия
 - записи клиентов сохраняются в `data/appointments.json`
-- демонстрационные данные интерфейса берутся из `shared/data/site-data.js`
+- демонстрационные данные интерфейса берутся из `data/site-data.json`
 
 Плюс новой структуры в том, что позже можно заменить `shared/store/local-store.js` на API-слой, не переписывая весь проект заново.
